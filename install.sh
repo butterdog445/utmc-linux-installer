@@ -129,13 +129,29 @@ if [[ ! -d "$PREFIX_DIR/drive_c" || $FORCE -eq 1 ]]; then
 fi
 
 # ---------- Steam symlinks inside prefix ----------
+# IMPORTANT: UTMC enumerates the steamapps/common/<game>/ directory via
+# GameMaker's file_find_*, which under Wine cannot enumerate a directory
+# symlink correctly. So we create a real directory and symlink each
+# top-level entry inside it. UTMC reads through these fine.
 STEAM_COMMON="$PREFIX_DIR/drive_c/Program Files (x86)/Steam/steamapps/common"
 mkdir -p "$STEAM_COMMON"
+link_game_dir() {
+  local src="$1" dest="$2"
+  [[ -d "$src" ]] || return 0
+  # Replace a stale directory-symlink from older versions of this script.
+  [[ -L "$dest" ]] && rm -f "$dest"
+  mkdir -p "$dest"
+  shopt -s nullglob dotglob
+  for entry in "$src"/*; do
+    ln -sfn "$entry" "$dest/$(basename "$entry")"
+  done
+  shopt -u dotglob
+}
 for lib in "${LIBRARY_PATHS[@]}"; do
   for game in DELTARUNE Undertale; do
     src="$lib/steamapps/common/$game"
     if [[ -d "$src" ]]; then
-      ln -sfn "$src" "$STEAM_COMMON/$game"
+      link_game_dir "$src" "$STEAM_COMMON/$game"
       log "Linked $game from $src"
     fi
   done
@@ -166,10 +182,21 @@ EOF
   printf ')\n'
 } >> "$LAUNCHER"
 cat >> "$LAUNCHER" <<'EOF'
+link_game_dir() {
+  local src="$1" dest="$2"
+  [[ -d "$src" ]] || return 0
+  [[ -L "$dest" ]] && rm -f "$dest"
+  mkdir -p "$dest"
+  shopt -s nullglob dotglob
+  for entry in "$src"/*; do
+    ln -sfn "$entry" "$dest/$(basename "$entry")"
+  done
+  shopt -u dotglob
+}
 for lib in "${STEAM_LIBS[@]}"; do
   for game in DELTARUNE Undertale; do
     src="$lib/steamapps/common/$game"
-    [[ -d "$src" ]] && ln -sfn "$src" "$STEAM_COMMON/$game"
+    [[ -d "$src" ]] && link_game_dir "$src" "$STEAM_COMMON/$game"
   done
 done
 cd "$APP_DIR"

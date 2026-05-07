@@ -74,7 +74,14 @@ UTMC's "Add Game" button checks the standard Windows Steam path:
 
 Under Wine, that path normally doesn't exist on Linux (Steam isn't installed in
 the prefix). The installer parses every `libraryfolders.vdf` it can find and
-symlinks each present game into that exact path inside the dedicated prefix.
+exposes each present game at that exact path inside the dedicated prefix.
+
+**Why per-file symlinks, not a directory symlink:** UTMC enumerates the game
+folder via GameMaker's `file_find_first` / `file_find_next`. Under Wine, that
+walk fails to traverse a directory-level symlink — `Found Deltarune folder!`
+never fires and Add Game silently no-ops. Creating the game folder as a real
+directory containing symlinks to each top-level entry sidesteps the issue
+without copying the multi-GB files.
 
 This works for Steam installed via:
 - Debian/Ubuntu `.deb` (`~/.steam/debian-installation/`)
