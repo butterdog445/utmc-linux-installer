@@ -9,9 +9,12 @@ paths=(
   "$HOME/.local/share/$APP_SLUG"
   "$HOME/.local/share/$APP_SLUG-prefix"
   "$HOME/.local/bin/$APP_SLUG"
+  "$HOME/.local/bin/utmc-mod-browser"
   "$HOME/.local/share/applications/$APP_NAME.desktop"
+  "$HOME/.local/share/applications/UTMC Mod Browser.desktop"
   "$HOME/.local/bin/fetch-undertale-windows"
   "$HOME/.local/share/icons/$APP_SLUG.png"
+  "$HOME/.local/share/icons/utmc-mod-browser.png"
 )
 
 echo "About to remove:"

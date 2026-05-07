@@ -218,12 +218,49 @@ Type=Application
 Categories=Game;
 StartupNotify=true
 EOF
+
+# ---------- mod browser companion ----------
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+if [[ -f "$SCRIPT_DIR/mod-browser/server.py" ]]; then
+  log "Installing UTMC Mod Browser companion app"
+  MB_DIR="$APP_DIR/mod-browser"
+  mkdir -p "$MB_DIR"
+  cp "$SCRIPT_DIR/mod-browser/server.py" "$MB_DIR/server.py"
+  chmod +x "$MB_DIR/server.py"
+
+  # Launcher
+  MB_LAUNCHER="$BIN_DIR/utmc-mod-browser"
+  cat > "$MB_LAUNCHER" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+exec python3 "$MB_DIR/server.py" --drop-dir "$APP_DIR/incoming-mods" "\$@"
+EOF
+  chmod +x "$MB_LAUNCHER"
+
+  # Desktop entry — reuse UTMC's icon to visually link the apps.
+  MB_DESKTOP="$DESKTOP_DIR/UTMC Mod Browser.desktop"
+  cat > "$MB_DESKTOP" <<EOF
+[Desktop Entry]
+Name=UTMC Mod Browser
+Comment=Search and download Undertale/Deltarune mods from GameBanana
+Exec=$MB_LAUNCHER
+Icon=$ICON_PNG
+Terminal=false
+Type=Application
+Categories=Game;
+StartupNotify=true
+EOF
+fi
 update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
 
 log "Done."
 echo
 echo "Launch from your application menu (\"$APP_NAME\") or run:"
 echo "  $LAUNCHER"
+echo
+echo "To search GameBanana for mods, run:"
+echo "  utmc-mod-browser"
+echo "or open \"UTMC Mod Browser\" from your menu."
 echo
 echo "Inside UTMC, click \"Add Game\" — it will auto-detect Steam Undertale/Deltarune"
 echo "via symlinks at:"

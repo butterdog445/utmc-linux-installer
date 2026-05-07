@@ -12,6 +12,10 @@ Linux via Wine, with Steam library auto-detect that actually works under Wine.
   Steam path, so UTMC's "Add Game" auto-detect works
 - Native 256×256 icon extracted from the .exe (or GameJolt fallback)
 - App-menu launcher entry **"Undertale Mod Manager"**
+- **UTMC Mod Browser** companion app — a small local web app that searches
+  GameBanana for UT/DR mods and downloads them into a drop folder UTMC's
+  "Add Mod" picks up from. Launched as **"UTMC Mod Browser"** in your menu
+  or via `utmc-mod-browser` on the CLI.
 - A separate `fetch-undertale-windows.sh` helper for users whose Steam Undertale
   is the Linux-native depot
 
@@ -91,6 +95,26 @@ This works for Steam installed via:
 
 The launcher refreshes these symlinks on every run, so if you add or move
 libraries later you don't need to rerun the installer.
+
+## UTMC Mod Browser
+
+A separate local web app at `mod-browser/server.py` that searches the
+[GameBanana](https://gamebanana.com/) API for Undertale (5506) and Deltarune
+(6755) mods, lets you download files directly, and surfaces them in a drop
+folder UTMC's "Add Mod" can read.
+
+- Stdlib-only Python — no pip deps
+- Default port: 8765 (override with `--port`)
+- Default drop folder: `~/.local/share/utmc-luigi/incoming-mods/`
+- Surfaces GameBanana's AV scan status per file so you can avoid sketchy zips
+- Click "Get files" → "Download" → switch to UTMC → Add Mod → pick from drop
+  folder
+
+Closing UTMC and the browser:
+```bash
+pkill -f "UT Mod Manager.exe"
+pkill -f "mod-browser/server.py"
+```
 
 ## Credits
 
